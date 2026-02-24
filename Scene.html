@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>VR Zoo - GIGANTIC Aquarium</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    
+    <script>
+        // --- Component สำหรับคัดกรองแสดงเฉพาะส่วนที่ต้องการ ---
+        AFRAME.registerComponent('show-only', {
+            schema: { name: {type: 'string'} },
+            init: function () {
+                this.el.addEventListener('model-loaded', e => {
+                    const model = e.detail.model;
+                    const targetName = this.data.name.toLowerCase(); 
+                    
+                    model.traverse(obj => {
+                        if (obj.isMesh) {
+                            let isTarget = false;
+                            let current = obj;
+                            while (current) {
+                                if (current.name && current.name.toLowerCase().includes(targetName)) {
+                                    isTarget = true;
+                                    break;
+                                }
+                                current = current.parent;
+                            }
+                            
+                            if (!isTarget) {
+                                obj.visible = false;
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+
+    <style>
+        #overlay {
+            position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); display: flex; justify-content: center;
+            align-items: center; color: white; cursor: pointer; font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay" onclick="startExperience()">
+    <h1>คลิกเพื่อเข้าชมสวนสัตว์</h1>
+</div>
+
+<a-scene renderer="colorManagement: true; shadowMapEnabled: true; fog: type: exponential; color: #87CEEB; density: 0.002;">
+    
+    <a-assets>
+        <audio id="roar-sound" src="sound/roar.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="elephant-sound" src="sound/elephant.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="penguin-sound" src="sound/penguin.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="whale-sound" src="sound/whale.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="scenes-sound" src="sound/scenes.mp3" preload="auto" crossorigin="anonymous"></audio>
+        
+        <img id="sky-texture" src="puresky.jpg" crossorigin="anonymous">
+        <img id="grass-texture" src="diff.jpg" crossorigin="anonymous">
+        <a-asset-item id="animals-model" src="animals.glb"></a-asset-item>
+        <a-asset-item id="trees-model" src="trees.glb"></a-asset-item>
+    </a-assets>
+
+    <a-sky src="#sky-texture"></a-sky>
+    <a-light type="ambient" color="#BBB" intensity="0.5"></a-light>
+    <a-light type="directional" position="5 10 5" intensity="0.8" castShadow="true"></a-light>
+
+    <a-plane src="#grass-texture" repeat="200 200" rotation="-90 0 0" width="500" height="500" shadow="receive: true"></a-plane>
+
+    <a-entity class="interactable" 
+                  gltf-model="#trees-model" show-only="name: Rock_1" position="-20 0.5 100" rotation="0 90 0" scale="10 10 10" shadow="cast: true">
+        </a-entity>
+
+        <a-entity class="interactable" 
+                  gltf-model="#trees-model" show-only="name: 6_tree" position="20 0 10" rotation="0 90 0" scale="10 10 10" shadow="cast: true">
+        </a-entity>
+
+    <a-entity id="lion-enclosure-zone" position="-6 0 -10">
+        <a-cylinder color="#8B4513" height="0.1" radius="4" position="0 0.05 0" shadow="receive: true"></a-cylinder>
+        
+        <a-entity class="interactable" 
+                  gltf-model="#animals-model" 
+                  show-only="name: Lion" 
+                  position="6 2 5"
+                  rotation="0 -90 0"
+                  scale="5 5 5"
+                  shadow="cast: true" 
+                  sound="src: #roar-sound; on: click; volume: 2" 
+                  animation__jump="property: position; to: 6 4 5; dur: 300; startEvents: click; dir: alternate; loop: 2">
+        </a-entity>
+
+        <a-entity id="fences">
+            <a-box position="0 0.75 -3.8" width="8" height="1.5" depth="0.2" color="#A0522D" shadow></a-box>
+            <a-box position="0 0.5 3.8" width="8" height="1" depth="0.2" color="#A0522D" shadow></a-box>
+            <a-box position="-3.8 0.75 0" width="0.2" height="1.5" depth="7.6" color="#A0522D" shadow></a-box>
+            <a-box position="3.8 0.75 0" width="0.2" height="1.5" depth="7.6" color="#A0522D" shadow></a-box>
+            <a-box position="-3.9 1 -3.9" width="0.4" height="2" depth="0.4" color="#654321" shadow></a-box>
+            <a-box position="3.9 1 -3.9" width="0.4" height="2" depth="0.4" color="#654321" shadow></a-box>
+            <a-box position="-3.9 1 3.9" width="0.4" height="2" depth="0.4" color="#654321" shadow></a-box>
+            <a-box position="3.9 1 3.9" width="0.4" height="2" depth="0.4" color="#654321" shadow></a-box>
+        </a-entity>
+    </a-entity>
+
+    <a-entity id="penguin-enclosure-zone" position="6 0 -10">
+        <a-cylinder color="#A9A9A9" height="0.1" radius="4" position="0 0.05 0" shadow="receive: true"></a-cylinder>
+        <a-cylinder color="#ADD8E6" height="2.5" radius="4" position="0 1.25 0" open-ended="true" side="double" opacity="0.4" transparent="true"></a-cylinder>
+        <a-torus color="#696969" arc="360" radius="4" radius-tubular="0.05" position="0 2.5 0"></a-torus>
+        
+        <a-entity class="interactable" 
+                  gltf-model="#animals-model" 
+                  show-only="name: Penguin"  
+                  position="-7 1 2"
+                  rotation="0 -45 0"
+                  scale="2.5 2.5 2.5"
+                  shadow="cast: true"
+                  shadow="cast: true" 
+                  sound="src: #penguin-sound; on: click; volume: 2" 
+                  animation__shake="property: rotation; to: 0 -45 30; dur: 1000; startEvents: click; dir: alternate; loop: 4">
+        </a-entity>
+    </a-entity>
+
+    <a-entity id="whale-aquarium-zone" position="0 0 150" scale="10 10 10">
+        <a-box color="#4F4F4F" width="22" height="0.5" depth="12" position="0 0.25 0"></a-box>
+        <a-box color="#00BFFF" width="20" height="10" depth="10" position="0 5 0" opacity="0.3" transparent="true" side="double"></a-box>
+        <a-box color="#2F4F4F" width="20.2" height="0.2" depth="10.2" position="0 10 0"></a-box>
+
+        <a-entity class="interactable" 
+                  gltf-model="#animals-model"
+                  show-only="name: Whale"
+                  position="10 5 -11"
+                  rotation="0 90 0"
+                  scale="3 3 3"
+                  shadow="cast: true"
+                  sound="src: #whale-sound; on: click; volume: 8"
+                  animation__swim="property: position; to: 10 6 -11; dur: 4000; dir: alternate; loop: true; easing: easeInOutSine">
+        </a-entity>
+    </a-entity>
+        
+    <a-camera id="user-cam" position="0 2 0" wasd-controls="acceleration: 150" look-controls>
+        <a-cursor color="#FFFF00" raycaster="objects: .interactable"></a-cursor>
+    </a-camera>
+
+</a-scene>
+
+<script>
+    function startExperience() {
+        document.getElementById('overlay').style.display = 'none';
+    }
+</script>
+</body>
+</html>
